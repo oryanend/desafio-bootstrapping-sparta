@@ -22,4 +22,23 @@ public class AlgebraLinearUtil {
 
         return x;
     }
+
+    public static double maxReprecoError(double[][] matrizFluxosCaixa, double[] vetorPrecosMercado, double[] fatoresDescontoCalculados) {
+        int m = matrizFluxosCaixa.length;
+        int n = fatoresDescontoCalculados.length;
+        double maxError = 0.0;
+
+        for (int row = 0; row < m; row++) {
+            double pHat = 0.0;
+
+            for (int col = 0; col < n; col++) {
+                pHat += matrizFluxosCaixa[row][col] * fatoresDescontoCalculados[col];
+            }
+
+            maxError = Math.max(maxError, Math.abs(pHat - vetorPrecosMercado[row]));
+        }
+
+        return maxError;
+    }
+
 }

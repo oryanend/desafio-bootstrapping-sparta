@@ -5,8 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static com.oryanend.desafiobootstrappingsparta.utils.AlgebraLinearUtil.maxReprecoError;
+import static com.oryanend.desafiobootstrappingsparta.utils.AlgebraLinearUtil.substituicaoParaFrente;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
@@ -23,8 +24,18 @@ public class AlgebraLinearUtilTest {
     @BeforeEach
     void setUp() {
         cupom = 1_000.0 * (Math.pow(1.10, 0.5) - 1.0);
+
+        matrizFluxosCaixa = new double[][]{
+                {1000.0, 0.0, 0.0},
+                {0.0, 1000.0, 0.0},
+                {cupom, 0.0, 1000.0 + cupom}
+        };
+
+        vetorPrecosMercado = new double[]{988.866252, 956.259296, 1019.143414};
+        fatoresDescontoCalculados = substituicaoParaFrente(matrizFluxosCaixa, vetorPrecosMercado);
     }
 
+    // Testes para `substituicaoParaFrente()`
     @Test
     void substituicaoParaFrenteShouldReturnCorrectSolution() {
         matrizFluxosCaixa = new double[][]{
@@ -34,7 +45,7 @@ public class AlgebraLinearUtilTest {
         };
 
         vetorPrecosMercado = new double[]{3.0, 7.0, 11.0};
-        fatoresDescontoCalculados = AlgebraLinearUtil.substituicaoParaFrente(matrizFluxosCaixa, vetorPrecosMercado);
+        fatoresDescontoCalculados = substituicaoParaFrente(matrizFluxosCaixa, vetorPrecosMercado);
 
         assertArrayEquals(vetorPrecosMercado, fatoresDescontoCalculados, EPSILON);
     }
@@ -44,7 +55,7 @@ public class AlgebraLinearUtilTest {
         matrizFluxosCaixa = new double[][]{{2.0, 0.0}, {3.0, 4.0}};
         vetorPrecosMercado = new double[]{4.0, 11.0};
 
-        fatoresDescontoCalculados = AlgebraLinearUtil.substituicaoParaFrente(matrizFluxosCaixa, vetorPrecosMercado);
+        fatoresDescontoCalculados = substituicaoParaFrente(matrizFluxosCaixa, vetorPrecosMercado);
 
         assertEquals(2.0,  fatoresDescontoCalculados[0], EPSILON);
         assertEquals(1.25, fatoresDescontoCalculados[1], EPSILON);
@@ -52,17 +63,19 @@ public class AlgebraLinearUtilTest {
 
     @Test
     void substituicaoParaFrenteShouldPassChallengeFromPDF() {
-        matrizFluxosCaixa = new double[][]{
-                {1000.0, 0.0, 0.0},
-                {0.0, 1000.0, 0.0},
-                {cupom, 0.0, 1000.0 + cupom}
-        };
-        vetorPrecosMercado = new double[]{988.866252, 956.259296, 1019.143414};
-
-        fatoresDescontoCalculados = AlgebraLinearUtil.substituicaoParaFrente(matrizFluxosCaixa, vetorPrecosMercado);
-
         assertEquals(0.988866, fatoresDescontoCalculados[0], 1e-4);
         assertEquals(0.956259, fatoresDescontoCalculados[1], 1e-4);
         assertEquals(0.925696, fatoresDescontoCalculados[2], 1e-4);
     }
+
+    // Testes para `.maxReprecoError()`
+    @Test
+    void maxReprecoErrorShouldBeNearZero() {
+        double error = maxReprecoError(matrizFluxosCaixa, vetorPrecosMercado, fatoresDescontoCalculados);
+
+        assertEquals(0.0, error, EPSILON);
+        assertTrue(error < 1e-4, "Erro de re-precificação deve ser < 1e-4, obtido: " + error);
+    }
+
+
 }
