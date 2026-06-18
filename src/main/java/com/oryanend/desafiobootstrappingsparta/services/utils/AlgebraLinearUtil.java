@@ -1,4 +1,4 @@
-package com.oryanend.desafiobootstrappingsparta.utils;
+package com.oryanend.desafiobootstrappingsparta.services.utils;
 
 public class AlgebraLinearUtil {
 
