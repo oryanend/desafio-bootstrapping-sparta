@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import static com.oryanend.desafiobootstrappingsparta.utils.AlgebraLinearUtil.maxReprecoError;
-import static com.oryanend.desafiobootstrappingsparta.utils.AlgebraLinearUtil.substituicaoParaFrente;
+import static com.oryanend.desafiobootstrappingsparta.utils.AlgebraLinearUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -77,5 +76,16 @@ public class AlgebraLinearUtilTest {
         assertTrue(error < 1e-4, "Erro de re-precificação deve ser < 1e-4, obtido: " + error);
     }
 
+    // Testes para `.isMatrizTriangular()`
+    @Test
+    void isMatrizTriangularShouldNotThrowForLowerTriangularMatrix() {
+        isMatrizTriangular(matrizFluxosCaixa, EPSILON);
+    }
 
+    @Test
+    void isMatrizTriangularShouldThrowArithmeticExceptionWhenSingularMatrix() {
+        double[][] matrizSingular = {{0.0, 0.0}, {1.0, 2.0}};
+
+        assertThrows(ArithmeticException.class, () -> substituicaoParaFrente(matrizSingular, vetorPrecosMercado));
+    }
 }

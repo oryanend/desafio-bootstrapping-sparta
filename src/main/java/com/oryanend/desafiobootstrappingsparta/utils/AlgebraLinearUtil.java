@@ -41,4 +41,14 @@ public class AlgebraLinearUtil {
         return maxError;
     }
 
+    public static void isMatrizTriangular(double[][] matrizFluxosCaixa, double tol) {
+        for (int row = 0; row < matrizFluxosCaixa.length; row++) {
+            for (int col = row + 1; col < matrizFluxosCaixa[row].length; col++) {
+                if (Math.abs(matrizFluxosCaixa[row][col]) > tol) {
+                    throw new IllegalStateException(String.format("Matriz não é triangular inferior: C[%d][%d] = %.4e " + "(acima da diagonal). Verifique a seleção dos títulos.", row, col, matrizFluxosCaixa[row][col]));
+                }
+            }
+        }
+    }
+
 }
