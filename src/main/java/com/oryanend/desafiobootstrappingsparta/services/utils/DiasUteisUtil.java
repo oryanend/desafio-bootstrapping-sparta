@@ -1,4 +1,4 @@
-package com.oryanend.desafiobootstrappingsparta.utils;
+package com.oryanend.desafiobootstrappingsparta.services.utils;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -20,9 +20,14 @@ public class DiasUteisUtil {
         LocalDate current = dataBase.plusDays(1);
 
         while (!current.isAfter(dataPagamento)) {
+            if (isFeriado(current)) {
+                System.out.println("Feriado encontrado: " + current);
+            }
+
             if (isDiaUtil(current)) {
                 count++;
             }
+
             current = current.plusDays(1);
         }
 
